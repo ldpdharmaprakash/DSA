@@ -1,0 +1,120 @@
+-- ============================================
+-- BUS LIVE LOCATION TRACKING SYSTEM DATABASE
+-- Database Type : SQLite
+-- File          : bus_tracking_database.sql
+-- ============================================
+
+PRAGMA foreign_keys = ON;
+
+-- ============================================
+-- 1. USERS TABLE (Login / Register)
+-- ============================================
+CREATE TABLE IF NOT EXISTS users (
+    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    phone TEXT,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    role TEXT CHECK(role IN ('admin','student','parent')) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users (name,email,phone,username,password,role) VALUES
+('Admin','admin@bus.com','9999999999','admin','admin','admin'),
+('Student One','stud1@bus.com','8888888888','stud1','123','student');
+
+-- ============================================
+-- 2. DRIVERS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS drivers (
+    driver_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    driver_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    license_number TEXT UNIQUE NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    status TEXT DEFAULT 'active'
+);
+
+INSERT INTO drivers (driver_name, phone, license_number, username, password) VALUES
+('Ravi Kumar','9876543210','TN01D1234','driver1','123'),
+('Suresh','9123456789','TN02D5678','driver2','123');
+
+-- ============================================
+-- 3. BUSES TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS buses (
+    bus_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bus_number TEXT UNIQUE NOT NULL,
+    bus_name TEXT,
+    driver_id INTEGER,
+    FOREIGN KEY (driver_id) REFERENCES drivers(driver_id)
+);
+
+INSERT INTO buses (bus_number, bus_name, driver_id) VALUES
+('TN33AB1234','College Bus 1',1),
+('TN33AB5678','College Bus 2',2);
+
+-- ============================================
+-- 4. BUS TIMING TABLE (Day-wise)
+-- ============================================
+CREATE TABLE IF NOT EXISTS bus_timing (
+    timing_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bus_id INTEGER NOT NULL,
+    day TEXT CHECK(day IN ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')) NOT NULL,
+    FOREIGN KEY (bus_id) REFERENCES buses(bus_id)
+);
+
+INSERT INTO bus_timing (bus_id, day) VALUES
+(1,'Monday'),
+(1,'Tuesday'),
+(2,'Monday');
+
+-- ============================================
+-- 5. BUS STOPS TABLE (All Stops & Time)
+-- ============================================
+CREATE TABLE IF NOT EXISTS bus_stops (
+    stop_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timing_id INTEGER NOT NULL,
+    stop_name TEXT NOT NULL,
+    arrival_time TIME NOT NULL,
+    FOREIGN KEY (timing_id) REFERENCES bus_timing(timing_id)
+);
+
+INSERT INTO bus_stops (timing_id, stop_name, arrival_time) VALUES
+(1,'Erode Bus Stand','07:30'),
+(1,'Perundurai','07:50'),
+(1,'College Campus','08:20');
+
+-- ============================================
+-- 6. LIVE LOCATION TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS live_location (
+    location_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bus_id INTEGER NOT NULL,
+    latitude REAL,
+    longitude REAL,
+    last_updated DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (bus_id) REFERENCES buses(bus_id)
+);
+
+INSERT INTO live_location (bus_id, latitude, longitude) VALUES
+(1,0.0,0.0),
+(2,0.0,0.0);
+
+-- ============================================
+-- 7. LOCATION HISTORY (Optional)
+-- ============================================
+CREATE TABLE IF NOT EXISTS location_history (
+    history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bus_id INTEGER,
+    latitude REAL,
+    longitude REAL,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (bus_id) REFERENCES buses(bus_id)
+);
+
+-- ============================================
+-- END OF DATABASE SCRIPT
+-- ============================================

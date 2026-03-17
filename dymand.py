@@ -1,0 +1,9 @@
+rows = 5  
+
+#second half
+for i in range(1, rows + 1):
+    print(" " * (rows - i) + "*" * (2 * i - 1))
+    
+# first half
+for i in range(rows - 1, 0, -1):
+    print(" " * (rows - i) + "*" * (2 * i - 1))

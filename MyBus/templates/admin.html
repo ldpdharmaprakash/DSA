@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Live Bus Tracking</title>
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        #map {
+            height: 500px;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script>
+    initMap();
+</script>
+
+</head>
+<body>
+
+<h2>Live Bus Location Dashboard</h2>
+
+<div id="map"></div>
+
+<br>
+<a href="/logout">Logout</a>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    var map = L.map('map').setView([11.0168, 76.9558], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    var markers = {};
+
+    function loadBuses() {
+        fetch('/get_buses')
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(bus => {
+                    var busId = bus[0];
+                    var lat = bus[1];
+                    var lng = bus[2];
+
+                    if (markers[busId]) {
+                        markers[busId].setLatLng([lat, lng]);
+                    } else {
+                        markers[busId] = L.marker([lat, lng])
+                            .addTo(map)
+                            .bindPopup(busId);
+                    }
+                });
+            });
+    }
+
+    setInterval(loadBuses, 5000);
+</script>
+
+</body>
+</html>
